@@ -16,6 +16,7 @@ import connection from "./routes/connection.js";
 import message from "./routes/message.js";
 
 import storeRouter from "./routes/store.js";
+import eventsRouter from "./routes/events.js"
 
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -44,6 +45,8 @@ app.use("/api/message", message);
 
 app.use("/uploads", express.static("uploads"));
 app.use(storeRouter);
+
+app.use("/api/events", eventsRouter);
 
 // Catch-all for unknown API routes
 app.use("/api", (_req, res) => {

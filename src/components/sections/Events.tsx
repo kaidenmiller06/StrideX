@@ -1,24 +1,29 @@
 import {MapContainer, TileLayer, Marker, Popup, useMap} from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
+
 import {useEffect, useRef, useState} from 'react'
 import type {FormEvent} from 'react'
 import Calendar from 'react-calendar'
 import 'react-calendar/dist/Calendar.css'
 import AddressToCoords from '../../scripts/AddressToCoords'
+
 import Header from './Header'
-import FormInput from '../ui/FormInput'
+
 import markerIcon from 'leaflet/dist/images/marker-icon.png'
 import markerShadow from 'leaflet/dist/images/marker-shadow.png'
+
 import {authClient} from '../../lib/authClient'
 
+// Makes leaflet look nicer
 L.Marker.prototype.options.icon = L.icon({
   iconUrl: markerIcon,
   shadowUrl: markerShadow,
   iconAnchor: [12, 41],
   popupAnchor: [1, -34],
-})
+});
 
+// Event parameters
 type EventItem = {
   id: number
   title: string
@@ -28,29 +33,28 @@ type EventItem = {
   desc: string
   tags: Array<string>
   creatorId: string
-}
+};
 
+// Event Form
 type EventFormData = {
   title: string
   address: string
   date: string // 'YYYY-MM-DD'
   description: string
   tags: string[]
-}
-
-const events: EventItem[] = [
-  {id: 1, title: 'Elizabethtown 5k', date: '2026-11-12', lat: 40.1510, lng: -76.5916, desc: 'Casual Race', tags: ['XC', 'Casual'], creatorId: 't'},
-]
+};
 
 const CENTERED_MAP: [number, number] = [40.1510, -76.5916]
 
+// Moves the map with target
 function Recenter({position}: {position: [number, number]}) {
-  const map = useMap()
+  const map = useMap();
+  const [lat, lng] = position;
   useEffect(() => {
-    map.setView(position)
-  }, [map, position])
-  return null
-}
+    map.setView([lat, lng])
+  }, [map, lat, lng]);
+  return null;
+};
 
 /**
  * Pop-up form for creating events
@@ -101,25 +105,30 @@ function EventForm({defaultDate, onSave, onCancel, error, saving}: EventFormProp
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
         <h2 className="text-xl font-bold">Create Event</h2>
 
+        <label className="flex flex-col gap-1 text-sm">
+          Title
+          <input value={title} onChange={(e) => setTitle(e.target.value)} required className={inputClass} />
+        </label>
 
-        {/* Form Inputs */}
-        <FormInput id='title' label='Title' type='text' placeholder='Race 5k'
-          value={title} onChange={(e) => setTitle(e.target.value)} required/>
-        
-        <FormInput id='address' label='Address' type='text' placeholder='123 Main Street, Elizabethtown, PA'
-          value={address} onChange={(e) => setAddress(e.target.value)} required/>
+        <label className="flex flex-col gap-1 text-sm">
+          Address
+          <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="123 Main St, Elizabethtown, PA" required className={inputClass} />
+        </label>
 
-        <FormInput id='date' label='Date' type='date'
-          value={date} onChange={(e) => setDate(e.target.value)} required/>
+        <label className="flex flex-col gap-1 text-sm">
+          Date
+          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required className={inputClass} />
+        </label>
 
+        <label className="flex flex-col gap-1 text-sm">
+          Description
+          <textarea value={desc} onChange={(e) => setDesc(e.target.value)} rows={3} className={inputClass} />
+        </label>
 
-        <FormInput id='description' label='Description' multiline  placeholder='Enter Event Details...'
-          value={title} onChange={(e) => setTitle(e.target.value)}
-          maxLength = {300}/>
-
-        <FormInput id='tags' label='Tags (commas separated)' type='text'  placeholder='XC, Casual'
-          value={tags} onChange={(e) => setTitle(e.target.value)}
-          maxLength = {50}/>
+        <label className="flex flex-col gap-1 text-sm">
+          Tags (Use Commas to Separate)
+          <input value={tags} onChange={(e) => setTags(e.target.value)} placeholder="XC, Casual" required className={inputClass} />
+        </label>
 
         {error && <p className="text-red-400">{error}</p>}
 
@@ -149,7 +158,7 @@ function Events() {
   const {data: session} = authClient.useSession()
   const [hasProfile, setHasProfile] = useState(false)
 
-  const [eventList, setEventList] = useState<EventItem[]>(events)
+  const [eventList, setEventList] = useState<EventItem[]>([])
 
   const [creating, setCreating] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -168,6 +177,25 @@ function Events() {
   const shiftMonth = (n: number) =>
     setActiveStart((prev) => new Date(prev.getFullYear(), prev.getMonth() + n, 1))
 
+  // loads all events when page loads... refreshes every 30 seconds?
+  useEffect(() => {
+    let cancelled = false
+    const load = () =>
+      fetch('/api/events')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (!cancelled && data) setEventList(data.events)
+        })
+        .catch(() => {})
+    load()
+    const id = setInterval(load, 30000)
+    return () => {
+      cancelled = true
+      clearInterval(id)
+    }
+  }, [])
+
+  // profile-checker
   useEffect(() => {
     if (!session) {
       setHasProfile(false)
@@ -206,28 +234,50 @@ function Events() {
         setError('No locations found for that address.')
         return
       }
-      setEventList((prev) => [
-        ...prev,
-        {
-          id: Date.now(),
+
+
+
+      const res = await fetch('/api/events', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
           title: values.title,
           date: values.date,
           lat: coords.lat,
           lng: coords.lng,
           desc: values.description || coords.displayName,
           tags: values.tags,
-          creatorId: session?.user.id ?? 't',
-        },
-      ])
+        }),
+      })
+      if (!res.ok) {
+        const data = await res.json().catch(() => null)
+        setError(data?.error ?? 'Could not save the event.')
+        return
+      }
 
+      const {event} = await res.json()
+      setEventList((prev) => [...prev, event])
+
+      // Calendar jumps to the new Event
       const [y, m, d] = values.date.split('-').map(Number)
       setDate(new Date(y, m - 1, d))
       setActiveStart(new Date(y, m - 1, 1))
       closeForm()
     } catch {
-      setError('Failed to get coordinates. Please try again.')
+      setError('Something went wrong, please try again.')
     } finally {
       setSaving(false)
+    }
+  }
+
+
+  const handleDelete = async (id: number) => {
+    if (!window.confirm('Are you sure you want to delete this event?')) return
+    try {
+      const res = await fetch(`/api/events/${id}`, {method: 'DELETE'})
+      if (res.ok) setEventList((prev) => prev.filter((e) => e.id !== id))
+    } catch {
+      // network error
     }
   }
 
