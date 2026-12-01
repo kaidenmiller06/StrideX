@@ -16,7 +16,7 @@ export type EventRow = {
 
 const COLUMNS = `id, title, to_char(date, 'YYYY-MM-DD') AS date, lat, lng, description as "desc", tags, creator_id AS "creatorId"`
 
-// Returns every store item, newest first
+// Returns every event item
 export async function listEvents(): Promise<EventRow[]> {
   const {rows} = await pool.query(
     `SELECT ${COLUMNS} FROM events ORDER BY date, id`
@@ -30,9 +30,9 @@ export async function createEvent(
   creatorId: string
 ): Promise<EventRow> {
   const {rows} = await pool.query(
-    `INSERT INTO store_items (title, date, lat, lng, description, tags, creator_id)
+    `INSERT INTO events (title, date, lat, lng, description, tags, creator_id)
      VALUES ($1, $2, $3, $4, $5, $6, $7)
-     RETURNING ${COLUMNS}`,
+      RETURNING ${COLUMNS}`,
     [e.title, e.date, e.lat, e.lng, e.desc, e.tags, creatorId]
   )
   return rows[0];

@@ -112,7 +112,7 @@ function EventForm({defaultDate, onSave, onCancel, error, saving}: EventFormProp
 
         <label className="flex flex-col gap-1 text-sm">
           Address
-          <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="123 Main St, Elizabethtown, PA" required className={inputClass} />
+          <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="1 Alpha Dr, Elizabethtown, PA" required className={inputClass} />
         </label>
 
         <label className="flex flex-col gap-1 text-sm">
@@ -356,11 +356,22 @@ function Events() {
               </h3>
 
               {todaysEvents.length === 0 ? (
-                <p>No Events Today</p>
+                <p>No events on this day</p>
               ) : (
-                <ul className="list-disc pl-5">
+                <ul className="flex flex-col gap-2">
                   {todaysEvents.map((event) => (
-                    <li key={event.id}>{event.title}</li>
+                    <li key={event.id} className="flex items-center justify-between gap-2 rounded bg-white/5 px-3 py-2">
+                      <span>{event.title}</span>
+                      {session?.user.id === event.creatorId && (
+                        <button
+                          onClick={() => handleDelete(event.id)}
+                          aria-label={`Delete ${event.title}`}
+                          className="rounded px-2 py-1 text-sm text-red-400 hover:bg-red-400/10"
+                        >
+                          Delete
+                        </button>
+                      )}
+                    </li>
                   ))}
                 </ul>
               )}
