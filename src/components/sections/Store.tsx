@@ -4,7 +4,7 @@ import {useEffect, useState, useRef} from 'react'
 import {Link} from 'react-router-dom'
 import {authClient} from '../../lib/authClient'
 
-type StoreItem = {id: number, image: string, caption: string, userID: string};
+type StoreItem = {id: number, image: string, caption: string, userID: string, username: string | null};
 
 type StoreFormData = {
   file: File
@@ -171,7 +171,7 @@ function Store(){
               {items.map((item) => (
                 <li key={item.id}>
                   {/* Clicking the image opens the owner's profile */}
-                  <Link to={`/profile/${item.userID}`} className="block">
+                  <Link to={`/profile/${item.username}`} className="block">
                     <img
                       src={item.image}
                       alt={item.caption || 'Store item'}

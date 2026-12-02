@@ -34,11 +34,6 @@ router.get('/me', requireAuth, async (req, res) => {
   }
 });
 
-router.get('/:userId', async (req, res) => {
-  const profile = await getProfileByUserId(req.params.userId)
-  if (!profile) return res.status(404).json({error: 'User not found'})
-  res.json({profile})
-})
 
 // PUT/api/profile/me - Update the current authenticated user's profile
 router.put('/me', requireAuth, async (req, res) => {

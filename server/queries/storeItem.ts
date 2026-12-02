@@ -6,11 +6,11 @@ export type StoreItemRow = {
   image: string  
   caption: string
   userID: string 
+  username: string | null
 }
 
 
-const COLUMNS = `id, image_url as "image", caption, user_id as "userID"`
-
+const COLUMNS = `id, image_url AS "image", caption, user_id AS "userID", (SELECT username FROM profile WHERE profile.user_id = store_items.user_id) AS username`
 // Returns every store item, newest first
 export async function listStoreItems(): Promise<StoreItemRow[]> {
   const {rows} = await pool.query(
