@@ -1,19 +1,20 @@
-import {MapContainer, TileLayer, Marker, Popup, useMap} from 'react-leaflet'
-import 'leaflet/dist/leaflet.css'
-import L from 'leaflet'
+import {MapContainer, TileLayer, Marker, Popup, useMap} from 'react-leaflet';
+import 'leaflet/dist/leaflet.css';
+import L from 'leaflet';
 
-import {useEffect, useRef, useState} from 'react'
-import type {FormEvent} from 'react'
-import Calendar from 'react-calendar'
-import 'react-calendar/dist/Calendar.css'
-import AddressToCoords from '../../scripts/AddressToCoords'
+import {useEffect, useRef, useState} from 'react';
+import type {FormEvent} from 'react';
+import FormInput from '../ui/FormInput';
+import Calendar from 'react-calendar';
+import 'react-calendar/dist/Calendar.css';
+import AddressToCoords from '../../scripts/AddressToCoords';
 
-import Header from './Header'
+import Header from './Header';
 
-import markerIcon from 'leaflet/dist/images/marker-icon.png'
-import markerShadow from 'leaflet/dist/images/marker-shadow.png'
+import markerIcon from 'leaflet/dist/images/marker-icon.png';
+import markerShadow from 'leaflet/dist/images/marker-shadow.png';
 
-import {authClient} from '../../lib/authClient'
+import {authClient} from '../../lib/authClient';
 
 // Makes leaflet look nicer
 L.Marker.prototype.options.icon = L.icon({
@@ -105,30 +106,22 @@ function EventForm({defaultDate, onSave, onCancel, error, saving}: EventFormProp
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
         <h2 className="text-xl font-bold">Create Event</h2>
 
-        <label className="flex flex-col gap-1 text-sm">
-          Title
-          <input value={title} onChange={(e) => setTitle(e.target.value)} required className={inputClass} />
-        </label>
+        <FormInput id="title" label="Title" type="text"
+          value={title} onChange={(e) => setTitle(e.target.value)}
+          required />
 
-        <label className="flex flex-col gap-1 text-sm">
-          Address
-          <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="1 Alpha Dr, Elizabethtown, PA" required className={inputClass} />
-        </label>
+        <FormInput id="address" label="Address" type="text" placeholder="1 Alpha Dr, Elizabethtown, PA"
+            value={address} onChange={(e) => setAddress(e.target.value)}
+            required />
 
-        <label className="flex flex-col gap-1 text-sm">
-          Date
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required className={inputClass} />
-        </label>
+        <FormInput id="date" label="Date" type="date"
+          value={date} onChange={(e) => setDate(e.target.value)} pattern={inputClass} />
 
-        <label className="flex flex-col gap-1 text-sm">
-          Description
-          <textarea value={desc} onChange={(e) => setDesc(e.target.value)} rows={3} className={inputClass} />
-        </label>
-
-        <label className="flex flex-col gap-1 text-sm">
-          Tags (Use Commas to Separate)
-          <input value={tags} onChange={(e) => setTags(e.target.value)} placeholder="XC, Casual" required className={inputClass} />
-        </label>
+        <FormInput id="description" label="Description" type="text"
+          value={desc} onChange={(e) => setDesc(e.target.value)} multiline />
+      
+        <FormInput id="tags" label="Tags (Use Commas to Separate)" type="text" placeholder="XC, Casual"
+          value={tags} onChange={(e) => setTags(e.target.value)} />
 
         {error && <p className="text-red-400">{error}</p>}
 

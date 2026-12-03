@@ -31,7 +31,7 @@ function StoreForm({onSave, onCancel, error, saving}: StoreFormProps){
     e.preventDefault();
     if(!file)
       return;
-    onSave({file, caption: caption.trim()})
+    onSave({file, caption: caption.trim()});
   }
 
   const inputClass = 'w-full rounded border border-stridex-lightgrey bg-white px-3 py-2 text-black focus:outline-none focus:ring-2 focus:ring-stridex-green'
@@ -170,6 +170,7 @@ function Store(){
             <ul className="grid grid-cols-2 gap-4 md:grid-cols-4">
               {items.map((item) => (
                 <li key={item.id}>
+
                   {/* Clicking the image opens the owner's profile */}
                   <Link to={`/profile/${item.username}`} className="block">
                     <img
