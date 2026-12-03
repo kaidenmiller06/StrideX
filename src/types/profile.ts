@@ -17,6 +17,7 @@ export type ProfileFormData = {
   username: string;
   bio: string;
   tags: string[];
+  imageBlob: Blob | null;
 };
 
 export type ProfileFormProps = {

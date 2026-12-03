@@ -15,6 +15,8 @@
   --color-stridex-grey-active: color-mix(in oklch, var(--color-stridex-grey), white 20%);
 
   --color-stridex-lightgrey: #969696;
+  --color-stridex-lightgrey-hover: color-mix(in oklch, var(--color-stridex-lightgrey), white 35%);
+  --color-stridex-lightgrey-active: color-mix(in oklch, var(--color-stridex-lightgrey), white 55%);
 
   --font-orbitron: "Orbitron", sans-serif;
 

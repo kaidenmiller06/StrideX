@@ -1,3 +1,4 @@
+import multer from 'multer';
 import { Router } from 'express';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { optionalAuth } from '../middleware/optionalAuth.js';
@@ -7,9 +8,12 @@ import {
   getProfileByUsername,
   updateProfile
 } from '../queries/profile.js';
+import { updateUserImage } from '../queries/user.js';
 
 import { getConnectionStatus } from '../queries/connection.js';
 import type { ConnectionStatus } from '../../src/types/connection.js';
+
+import { uploadAvatar } from '../../src/lib/r2.js';
 
 const router = Router();
 
@@ -17,6 +21,12 @@ const router = Router();
 const RESERVED_USERNAMES = new Set([
   'me', 'admin', 'auth', 'events', 'connections', 'store', 'api', 'profile', 'setup'
 ]);
+
+// Configure multer to handle file uploads with max size of 5MB and only one file at a time
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+})
 
 
 // -----------------------------------------------------
@@ -36,7 +46,7 @@ router.get('/me', requireAuth, async (req, res) => {
 
 
 // PUT/api/profile/me - Update the current authenticated user's profile
-router.put('/me', requireAuth, async (req, res) => {
+router.put('/me', requireAuth, upload.single('image'), async (req, res) => {
   const { username, bio, tags } = req.body;
 
   // Confirm username is not a reserved word
@@ -57,7 +67,14 @@ router.put('/me', requireAuth, async (req, res) => {
 
   const cleanTags = clean(tags);
 
-  const profile = await updateProfile(res.locals.userId, username, (bio || null), cleanTags);
+  let profile = await updateProfile(res.locals.userId, username, (bio || null), cleanTags);
+
+  if (req.file) {
+    const avatarUrl = await uploadAvatar(res.locals.userId, req.file.buffer);
+    await updateUserImage(res.locals.userId, avatarUrl);
+    profile = { ...profile, image: avatarUrl };
+  }
+
   res.status(200).json({ profile });
 });
 

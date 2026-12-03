@@ -63,7 +63,15 @@ function Header({ highlightProfile = false }: { highlightProfile?: boolean }) {
                 aria-label="Profile"
                 className={`shrink-0 p-2 active:text-stridex-green-active ${highlightProfile ? 'text-stridex-green' : 'text-white'}`}
               >
-                <Person size={30} />
+                {session.user?.image ? (
+                  <img
+                    src={session.user.image}
+                    alt="Profile"
+                    className={`h-8 w-8 rounded-full object-cover hover:ring-2 hover:ring-stridex-green-hover active:ring-2 active:ring-stridex-green-active ${highlightProfile ? 'ring-2 ring-stridex-green' : ''}`}
+                  />
+                ) : (
+                  <Person size={30} />
+                )}
               </Link>
             </>
           ) : (

@@ -4,6 +4,7 @@ import {
   getUserById,
   deleteUser
 } from '../queries/user.js';
+import { deleteAvatar } from '../../src/lib/r2.js';
 
 const router = Router();
 
@@ -23,6 +24,13 @@ router.get("/", requireAuth, async (req, res) => {
 router.delete('/', requireAuth, async (req, res) => {
   const deleted = await deleteUser(res.locals.userId);
   if (!deleted) return res.status(404).json({ error: "User not found" });
+  
+  try {
+    await deleteAvatar(res.locals.userId);
+  } catch (error) {
+    console.error("Failed to delete avatar from R2:", error);
+  }
+  
   res.status(204).send();
 });
 

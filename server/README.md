@@ -69,10 +69,10 @@ accepts it instead of creating a new one.
 Request body:
 
 ```json
-{ "username": "johndoe", "bio": "It's clobberin' time!", "tags": ["Track", "5K", "10K"] }
+{ "username": "johndoe", "bio": "It's clobberin' time!", "tags": ["Track", "5K", "10K"], "image": "<base64-encoded-image>" }
 ```
 
-Responses: 200 `{ "profile": {...} }`, 401 not logged in,
+Responses: 200 `{ "profile": {...} }`, 400 `{ "error": "Invalid image format" }`, 401 not logged in,
 409 username taken, 422 invalid input.
 
 ### GET /api/profile/:username
