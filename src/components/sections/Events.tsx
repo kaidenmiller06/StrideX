@@ -2,8 +2,10 @@ import {MapContainer, TileLayer, Marker, Popup, useMap} from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 
+import { ChevronLeft, ChevronRight } from 'react-bootstrap-icons' 
 import {useEffect, useRef, useState} from 'react';
 import type {FormEvent} from 'react';
+
 import FormInput from '../ui/FormInput';
 import Calendar from 'react-calendar';
 import 'react-calendar/dist/Calendar.css';
@@ -15,6 +17,8 @@ import markerIcon from 'leaflet/dist/images/marker-icon.png';
 import markerShadow from 'leaflet/dist/images/marker-shadow.png';
 
 import {authClient} from '../../lib/authClient';
+
+import Button from '../ui/Button';
 
 // Makes leaflet look nicer
 L.Marker.prototype.options.icon = L.icon({
@@ -317,22 +321,20 @@ function Events() {
 
             {/* Month Navbar + Create Event + Event List */}
             <section className="p-4 text-white md:overflow-y-auto">
-              <div className="mb-4 flex items-center justify-between">
-                <button
-                  onClick={() => shiftMonth(-1)}
-                  aria-label="Previous month"
-                  className="aria-label rounded px-3 py-1 text-2xl hover:bg-white/10"
-                >
-                  ‹
-                </button>
-                <h2 className="text-2xl font-bold">{monthLabel}</h2>
-                <button
-                  onClick={() => shiftMonth(1)}
-                  aria-label="Next month"
-                  className="rounded px-3 py-1 text-2xl hover:bg-white/10"
-                >
-                  ›
-                </button>
+              <div className="mb-4 flex items-center justify-betwee gap-2">
+                <div className='flex flex-1 items-center justify-between'>
+                  <Button aria-label="Previous month" className="motion-reduce:animate-none" onClick={() => shiftMonth(-1)}>
+                    <ChevronLeft size={20} />
+                  </Button>
+
+                  <h2 className="text-2xl font-bold">{monthLabel}</h2>
+                  
+                  <Button aria-label="Next Month" className="motion-reduce:animate-none" onClick={() => shiftMonth(1)}>
+                    <ChevronRight size={20} />
+                  </Button>
+                </div>
+
+
                 {session && hasProfile && (
                   <button
                     onClick={() => setCreating(true)}
