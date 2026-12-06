@@ -1,6 +1,6 @@
 CREATE TABLE profile (
   user_id     text PRIMARY KEY REFERENCES "user"(id) ON DELETE CASCADE,
-  username    text UNIQUE NOT NULL,
+  username    text NOT NULL,
   bio         text,
   tags        text[] DEFAULT '{}',
   created_at  timestamptz DEFAULT now()
@@ -22,6 +22,7 @@ CREATE TABLE connection (
 CREATE UNIQUE INDEX connection_pair_unique
   ON connection (LEAST(requester_id, recipient_id), GREATEST(requester_id, recipient_id));
 
+CREATE INDEX connection_requester_idx ON connection (requester_id, status);
 CREATE INDEX connection_recipient_idx ON connection (recipient_id, status);
 
 CREATE TABLE message (
@@ -32,5 +33,29 @@ CREATE TABLE message (
   created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE INDEX message_connection_idx ON message (connection_id, created_at);
 CREATE INDEX message_conversation_idx ON message (connection_id, created_at DESC);
+
+CREATE TABLE store (
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  image       TEXT NOT NULL,
+  name        TEXT NOT NULL,
+  description TEXT,
+  seller_id   TEXT NOT NULL REFERENCES profile(user_id) ON DELETE CASCADE,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX store_seller_idx ON store (seller_id, created_at DESC);
+
+CREATE TABLE event (
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  title         TEXT NOT NULL,
+  date          DATE NOT NULL,
+  lat           DOUBLE PRECISION NOT NULL,
+  lng           DOUBLE PRECISION NOT NULL,
+  description   TEXT,
+  tags          TEXT[] DEFAULT '{}',
+  creator_id    TEXT NOT NULL REFERENCES profile(user_id) ON DELETE CASCADE,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX event_creator_idx ON event (creator_id, created_at DESC);

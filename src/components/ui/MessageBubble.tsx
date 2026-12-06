@@ -3,6 +3,7 @@ import { Person } from 'react-bootstrap-icons';
 type MessageBubbleProps = {
   message: string;
   time: string;
+  img?: string | null;
   isOwn?: boolean;
   isFirstInGroup?: boolean;
   isLastInGroup?: boolean;
@@ -12,6 +13,7 @@ type MessageBubbleProps = {
  * The message bubble component that displays a message and the profile icon and time depending on its properties.
  * @param message - The text content of the message.
  * @param time - The timestamp of the message.
+ * @param img - The URL of the profile image of the sender.
  * @param isOwn - Whether the message was sent by the current user.
  * @param isFirstInGroup - Whether the message is the first in a group of messages from the same sender.
  * @param isLastInGroup - Whether the message is the last in a group of messages from the same sender. 
@@ -19,6 +21,7 @@ type MessageBubbleProps = {
 function MessageBubble({
   message,
   time,
+  img,
   isOwn = false,
   isFirstInGroup = true,
   isLastInGroup = true,
@@ -41,7 +44,15 @@ function MessageBubble({
       {/* Profile icon for other people's messages */}
       {!isOwn && (
         <div className="w-10 shrink-0">
-          {isLastInGroup && <Person size={40} className="text-stridex-lightgrey" />}
+          {(isLastInGroup && img) ? (
+            <img
+              src={img}
+              alt="Profile"
+              className="h-10 w-10 rounded-full object-cover"
+            />
+          ) : isLastInGroup ? (
+            <Person size={40} className="text-stridex-lightgrey" />
+          ) : null}
         </div>
       )}
 
@@ -56,7 +67,15 @@ function MessageBubble({
       {/* Profile icon for your own messages */}
       {isOwn && (
         <div className="w-10 shrink-0">
-          {isLastInGroup && <Person size={40} className="text-stridex-lightgrey" />}
+          {(isLastInGroup && img) ? (
+            <img
+              src={img}
+              alt="Profile"
+              className="h-10 w-10 rounded-full object-cover"
+            />
+          ) : isLastInGroup ? (
+            <Person size={40} className="text-stridex-lightgrey" />
+          ) : null}
         </div>
       )}
     </div>

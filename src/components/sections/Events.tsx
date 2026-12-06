@@ -30,7 +30,7 @@ L.Marker.prototype.options.icon = L.icon({
 
 // Event parameters
 type EventItem = {
-  id: number
+  id: string
   title: string
   date: string // 'YYYY-MM-DD'
   lat: number
@@ -78,7 +78,7 @@ function EventForm({defaultDate, onSave, onCancel, error, saving}: EventFormProp
   const [address, setAddress] = useState('')
 
   const [date, setDate] = useState(defaultDate)
-  const [desc, setDesc] = useState('')
+  const [description, setDescription] = useState('')
   const [tags, setTags] = useState('') 
 
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -93,7 +93,7 @@ function EventForm({defaultDate, onSave, onCancel, error, saving}: EventFormProp
       title: title.trim(),
       address: address.trim(),
       date,
-      description: desc.trim(),
+      description: description.trim(),
       tags: tags.split(',').map((t) => t.trim()).filter(Boolean),
     })
   }
@@ -122,7 +122,7 @@ function EventForm({defaultDate, onSave, onCancel, error, saving}: EventFormProp
           value={date} onChange={(e) => setDate(e.target.value)} pattern={inputClass} />
 
         <FormInput id="description" label="Description" type="text"
-          value={desc} onChange={(e) => setDesc(e.target.value)} multiline />
+          value={description} onChange={(e) => setDescription(e.target.value)} multiline />
       
         <FormInput id="tags" label="Tags (Use Commas to Separate)" type="text" placeholder="XC, Casual"
           value={tags} onChange={(e) => setTags(e.target.value)} />
@@ -174,23 +174,18 @@ function Events() {
   const shiftMonth = (n: number) =>
     setActiveStart((prev) => new Date(prev.getFullYear(), prev.getMonth() + n, 1))
 
-  // loads all events when page loads... refreshes every 30 seconds?
   useEffect(() => {
     let cancelled = false
-    const load = () =>
-      fetch('/api/events')
-        .then((r) => (r.ok ? r.json() : null))
-        .then((data) => {
-          if (!cancelled && data) setEventList(data.events)
-        })
-        .catch(() => {})
-    load()
-    const id = setInterval(load, 30000)
+    fetch('/api/event')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!cancelled && data) setEventList(data.events)
+      })
+      .catch(() => {})
     return () => {
       cancelled = true
-      clearInterval(id)
     }
-  }, [])
+  }, []);
 
   // profile-checker
   useEffect(() => {
@@ -234,7 +229,7 @@ function Events() {
 
 
 
-      const res = await fetch('/api/events', {
+      const res = await fetch('/api/event', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({
@@ -268,10 +263,10 @@ function Events() {
   }
 
 
-  const handleDelete = async (id: number) => {
+  const handleDelete = async (id: string) => {
     if (!window.confirm('Are you sure you want to delete this event?')) return
     try {
-      const res = await fetch(`/api/events/${id}`, {method: 'DELETE'})
+      const res = await fetch(`/api/event/${id}`, {method: 'DELETE'})
       if (res.ok) setEventList((prev) => prev.filter((e) => e.id !== id))
     } catch {
       // network error

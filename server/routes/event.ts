@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { requireAuth } from "../middleware/requireAuth.js";
-import { listEvents, createEvent, deleteEvent, userHasProfile } from "../queries/events.js"
+import { requireProfile } from "../middleware/requireProfile.js";
+import { listEvents, createEvent, deleteEvent } from "../queries/event.js"
 
 const router = Router();
 
@@ -10,14 +11,10 @@ router.get("/", async (_req, res) => {
 });
 
 // Logged-in users can create an event
-router.post("/", requireAuth, async (req, res) => {
+router.post("/", requireAuth, requireProfile, async (req, res) => {
   const userId = res.locals.userId as string;
 
-  if (!(await userHasProfile(userId))) {
-    return res.status(403).json({ error: "Please create a profile before adding events." });
-  }
-
-  const { title, date, lat, lng, desc, tags } = req.body ?? {};
+  const { title, date, lat, lng, description, tags } = req.body ?? {};
   const cleanTitle = typeof title === "string" ? title.trim().slice(0, 100) : "";
   const validDate = typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date);
   const validCoords =
@@ -38,7 +35,7 @@ router.post("/", requireAuth, async (req, res) => {
       date,
       lat,
       lng,
-      desc: typeof desc === "string" ? desc.slice(0, 500) : "",
+      description: typeof description === "string" ? description.slice(0, 500) : "",
       tags: cleanTags,
     },
     userId 
@@ -48,9 +45,12 @@ router.post("/", requireAuth, async (req, res) => {
 
 // Only the creator can delete their event
 router.delete("/:id", requireAuth, async (req, res) => {
-  const ok = await deleteEvent(Number(req.params.id), res.locals.userId);
+  if (typeof req.params.id !== "string") {
+    return res.status(400).json({ error: "Invalid event ID" });
+  }
+  const ok = await deleteEvent(req.params.id, res.locals.userId);
   if (!ok) return res.status(404).json({ error: "Not found or not yours" });
-  res.status(204).end();
+  res.status(204).send();
 });
 
 export default router;

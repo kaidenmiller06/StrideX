@@ -6,6 +6,8 @@ import { toast } from "react-hot-toast";
 
 import FormInput from "./FormInput";
 import Button from "./Button";
+import FileDropzone from "./FileDropzone";
+
 import type { ProfileFormProps } from "../../types/profile";
 import { authClient } from "../../lib/authClient";
 import { handleInvalid } from "../../lib/formValidation";
@@ -23,7 +25,6 @@ function ProfileForm({ profile, onSave, onCancel, canDelete }: ProfileFormProps)
   const [bio, setBio] = useState<string>(profile?.bio ?? '');
   const [tags, setTags] = useState<string[]>(profile?.tags ?? []);
 
-  const [dragging, setDragging] = useState<boolean>(false);
   const [crop, setCrop] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
   const [zoom, setZoom] = useState<number>(1);
@@ -123,17 +124,6 @@ function ProfileForm({ profile, onSave, onCancel, canDelete }: ProfileFormProps)
   const onCropComplete = useCallback((_: Area, pixels: Area) => {
     setCroppedAreaPixels(pixels);
   }, []);
-
-  const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    handleFile(e.target.files?.[0]);
-    e.target.value = '';
-  }
-
-  const onDrop = (e: React.DragEvent<HTMLLabelElement>) => {
-    e.preventDefault();
-    setDragging(false);
-    handleFile(e.dataTransfer.files?.[0]);
-  }
 
   /**
    * If the file is an image, set it as the avatar blob and create a preview URL for it.
@@ -262,26 +252,7 @@ function ProfileForm({ profile, onSave, onCancel, canDelete }: ProfileFormProps)
           ) : (
             <>
               {/* Image upload area */}
-              <label
-                onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
-                onDragLeave={() => setDragging(false)}
-                onDrop={onDrop}
-                className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed p-6 text-center transition-colors focus-within:ring-2 focus-within:ring-stridex-green ${
-                  dragging
-                    ? 'border-stridex-green bg-stridex-green/10'
-                    : 'border-stridex-lightgrey hover:border-stridex-lightgrey-hover hover:bg-stridex-black-hover'
-                }`}
-              >
-                <CloudArrowUpFill size={36} className="text-stridex-lightgrey" />
-                <span className="font-semibold text-white">Click to upload an image</span>
-                <span className="text-sm text-stridex-lightgrey">or drag and drop it here</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={onFileChange}
-                  className="sr-only"
-                />
-              </label>
+              <FileDropzone type="image" onFilesAdded={(files) => handleFile(files[0])} />
             </>
           )}
         </div>

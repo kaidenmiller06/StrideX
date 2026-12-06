@@ -1,4 +1,5 @@
-import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
+import { randomUUID } from 'node:crypto';
+import { S3Client, ListObjectsV2Command, PutObjectCommand, DeleteObjectCommand, DeleteObjectsCommand } from '@aws-sdk/client-s3';
 
 /**
  * S3Client configured for Cloudflare R2 storage. This client is used to upload and delete user avatars.
@@ -43,4 +44,47 @@ export async function deleteAvatar(userId: string) {
     Bucket: process.env.R2_BUCKET!,
     Key: `avatars/${userId}.webp`,
   }));
+}
+
+export async function uploadStoreImage(userId: string, body: Buffer) {
+  const key = `store/${userId}-${randomUUID()}.webp`;
+  await r2.send(new PutObjectCommand({
+    Bucket: process.env.R2_BUCKET!,
+    Key: key,
+    Body: body,
+    ContentType: `image/webp`,
+    CacheControl: 'public, max-age=31536000',
+  }));
+  return `${process.env.R2_PUBLIC_URL}/${key}`;
+}
+
+export async function deleteStoreImage(key: string) {
+  await r2.send(new DeleteObjectCommand({
+    Bucket: process.env.R2_BUCKET!,
+    Key: key,
+  }));
+}
+
+export async function deleteAllStoreImages(userId: string) {
+  let token: string | undefined;
+  do {
+    const list = await r2.send(new ListObjectsV2Command({
+      Bucket: process.env.R2_BUCKET!,
+      Prefix: `store/${userId}-`,
+      ContinuationToken: token,
+    }));
+
+    const objects = list.Contents?.map((obj) => ({ Key: obj.Key! })) ?? [];
+    if (objects.length > 0) {
+      await r2.send(new DeleteObjectsCommand({
+        Bucket: process.env.R2_BUCKET!,
+        Delete: { Objects: objects, Quiet: true },
+      }));
+    }
+    token = list.NextContinuationToken;
+  } while (token);
+}
+
+export function keyFromUrl(url: string) {
+  return new URL(url).pathname.slice(1);
 }

@@ -4,7 +4,7 @@ import {
   getUserById,
   deleteUser
 } from '../queries/user.js';
-import { deleteAvatar } from '../../src/lib/r2.js';
+import { deleteAvatar, deleteAllStoreImages } from '../../src/lib/r2.js';
 
 const router = Router();
 
@@ -25,12 +25,14 @@ router.delete('/', requireAuth, async (req, res) => {
   const deleted = await deleteUser(res.locals.userId);
   if (!deleted) return res.status(404).json({ error: "User not found" });
   
-  try {
-    await deleteAvatar(res.locals.userId);
-  } catch (error) {
-    console.error("Failed to delete avatar from R2:", error);
-  }
-  
+  const results = await Promise.allSettled([
+    deleteAvatar(res.locals.userId),
+    deleteAllStoreImages(res.locals.userId),
+  ]);
+  results.forEach((result) => {
+    if (result.status === 'rejected') console.error('R2 cleanup failed', result.reason);
+  });
+
   res.status(204).send();
 });
 

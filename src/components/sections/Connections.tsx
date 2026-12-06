@@ -274,6 +274,7 @@ function Connections() {
                             key={m.id}
                             message={m.text}
                             time={formatTimestamp(m.createdAt)}
+                            img={m.senderId !== userId ? activeConnection?.image ?? null : session?.user.image ?? null}
                             isOwn={m.senderId === session?.user.id}
                             isFirstInGroup={isFirstInGroup}
                             isLastInGroup={isLastInGroup}
